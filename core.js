@@ -208,15 +208,9 @@ function KO(M,w,l){if(M.phase!=='fight')return;w.wins++;M.lastRoundWinner=w;
   if(w.wins>=2&&!M.training){setS(l,'dazed');l.vx=w.face*4;l.hp=0;M.phase='finish';M.phaseT=0;M.ann='finish';M.slow=M.fast?0:20;M.shake=10;M.projs=[];M.fx('finishCall',{w,l});return}
   setS(l,'launch');l.vy=-9;l.vx=w.face*5;l.ko=1;M.phase='ko';M.phaseT=0;M.slow=M.fast?0:40;M.shake=12;M.fx('ko',{w,l})}
 function distClass(d){return d<120?'close':d<270?'mid':'far'}
-function tryFinisher(M,w,l,inp){const F=w.c.fin;if(!peek(inp,F.btn))return;take(inp,F.btn);
-  if(motion(w,new RegExp(F.seq+'$'),70)&&distClass(Math.abs(l.x-w.x))===F.dist){w.taps=[];M.st.fatal[w.idx]++;M.fatal={i:w.idx,t:0};setS(w,'finisher');M.phase='fatal';M.phaseT=0;M.ann=null;M.fx('fatal',{f:w,o:l})}}
-function aiFinish(M,f,o){const I=NOIN();const F=f.c.fin,d=Math.abs(o.x-f.x),cls=distClass(d),dir=o.x>f.x?1:-1;
-  if(f.aiFinT===undefined)f.aiFinT=0;f.aiFinT++;
-  if(f.aiS&&f.aiS.length){aiScript(f,o,I);return I}
-  if(f.aiFinT>200||f.aiFinDone)return I;
-  const ok=F.dist==='close'?d<85:F.dist==='far'?d>320:(d>150&&d<230);if(!ok){const want=F.dist==='close'?1:F.dist==='far'?-1:(d<150?-1:1);I[(want*dir)>0?'r':'l']=1;return I}
-  if(f.aiFinT>20&&Math.random()<.05){f.aiFinDone=1;if(Math.random()<.75){f.aiS=scriptFor(F.seq,F.btn);aiScript(f,o,I)}}
-  return I}
+function tryFinisher(M,w,l,inp){const k=['L','H','S'].find(b=>peek(inp,b));if(!k||M.phaseT<20)return;take(inp,k);
+  {w.taps=[];M.st.fatal[w.idx]++;M.fatal={i:w.idx,t:0};setS(w,'finisher');M.phase='fatal';M.phaseT=0;M.ann=null;M.fx('fatal',{f:w,o:l})}}
+function aiFinish(M,f,o){const I=NOIN();if(f.aiFinT===undefined)f.aiFinT=0;f.aiFinT++;if(f.aiFinDone)return I;if(f.aiFinT>30&&Math.random()<.04){f.aiFinDone=1;if(Math.random()<.75)I.buf.H=1}return I}
 function aiScript(f,o,I){if(!f.aiS||!f.aiS.length)return false;const st=f.aiS[0];const fw=o.x>f.x?'r':'l',bk=fw==='r'?'l':'r';
   const d=st.d;if(d===2||d===1||d===3)I.d=1;if(d===6||d===3||d===9)I[fw]=1;if(d===4||d===1||d===7)I[bk]=1;if(d===8||d===7||d===9)I.u=1;if(st.b)I.buf[st.b]=1;
   if(--st.n<=0)f.aiS.shift();return true}
